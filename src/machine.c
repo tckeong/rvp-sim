@@ -19,12 +19,12 @@ machine_result_t machine_run(machine_t *machine) {
     while (1) {
         pipeline_result = pipeline_tick(machine);
 
-        if (pipeline_result.state == PSTATE_FAULT || pipeline_result.state == PSTATE_END) {
+        if (pipeline_result.state != PSTATE_RUN) {
             break;
         }
     }
 
-    char *message = get_cpu_error_message(machine->cpu.cpu_error);
+    char *message = cpu_error_message(machine->cpu.cpu_error);
     strncpy(result.state_message, message, 1024);
 
     return result;

@@ -114,28 +114,29 @@ typedef enum {
 } register_t;
 
 cpu_t cpu_init();
+void  cpu_error_set(cpu_t *cpu, cpu_error_t cpu_error);
 
-u32  get_register_value(cpu_t *cpu, register_t reg);
-void set_register_value(cpu_t *cpu, register_t reg, u32 value);
+u32  register_get_value(cpu_t *cpu, register_t reg);
+void register_set_value(cpu_t *cpu, register_t reg, u32 value);
 
-u32  get_pc_value(cpu_t *cpu);
-void increase_pc(cpu_t *cpu);
-void set_pc_value(cpu_t *cpu, u32 address);
+u32  pc_get_value(cpu_t *cpu);
+void pc_increase(cpu_t *cpu);
+void pc_set_value(cpu_t *cpu, u32 address);
 
 /* IF/ID pipeline register */
-pipeline_result_t get_IF_ID_pregister(cpu_t *cpu);
-void              set_IF_ID_pregister(cpu_t *cpu, pipeline_result_t pipeline_result);
+pipeline_result_t pregister_get_IF_ID(cpu_t *cpu);
+void              pregister_set_IF_ID(cpu_t *cpu, pipeline_result_t pipeline_result);
 
 /* ID/EXE pipeline register */
-pipeline_result_t get_ID_EXE_pregister(cpu_t *cpu);
-void              set_ID_EXE_pregister(cpu_t *cpu, pipeline_result_t pipeline_result);
+pipeline_result_t pregister_get_ID_EXE(cpu_t *cpu);
+void              pregister_set_ID_EXE(cpu_t *cpu, pipeline_result_t pipeline_result);
 
 /* EXE/MEM pipeline register */
-pipeline_result_t get_EXE_MEM_pregister(cpu_t *cpu);
-void              set_EXE_MEM_pregister(cpu_t *cpu, pipeline_result_t pipeline_result);
+pipeline_result_t pregister_get_EXE_MEM(cpu_t *cpu);
+void              pregister_set_EXE_MEM(cpu_t *cpu, pipeline_result_t pipeline_result);
 
 /* MEM/WB pipeline register */
-pipeline_result_t get_MEM_WB_register(cpu_t *cpu);
-void              set_MEM_WB_pregister(cpu_t *cpu, pipeline_result_t pipeline_result);
+pipeline_result_t pregister_get_MEM_WB(cpu_t *cpu);
+void              pregister_set_MEM_WB(cpu_t *cpu, pipeline_result_t pipeline_result);
 
 #endif /* CPU_H */
