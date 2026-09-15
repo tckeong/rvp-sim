@@ -116,8 +116,8 @@ typedef enum {
 cpu_t cpu_init();
 void  cpu_error_set(cpu_t *cpu, cpu_error_t cpu_error);
 
-u32  register_get_value(cpu_t *cpu, register_t reg);
-void register_set_value(cpu_t *cpu, register_t reg, u32 value);
+u32  register_get_value(cpu_t *cpu, u32 reg);
+void register_set_value(cpu_t *cpu, u32 reg, u32 value);
 
 u32  pc_get_value(cpu_t *cpu);
 void pc_increase(cpu_t *cpu);

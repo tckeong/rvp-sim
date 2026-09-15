@@ -10,10 +10,16 @@ cpu_t cpu_init() {
 
 void cpu_error_set(cpu_t *cpu, cpu_error_t cpu_error) { cpu->cpu_error = cpu_error; }
 
-u32 register_get_value(cpu_t *cpu, register_t reg) { return cpu->registers[reg]; }
+u32 register_get_value(cpu_t *cpu, u32 reg) {
+    if (reg >= REGISTER_COUNT) {
+        return 0;
+    }
 
-void register_set_value(cpu_t *cpu, register_t reg, u32 value) {
-    if (reg == X0) {
+    return cpu->registers[reg];
+}
+
+void register_set_value(cpu_t *cpu, u32 reg, u32 value) {
+    if (reg == X0 || reg >= REGISTER_COUNT) {
         return;
     }
 

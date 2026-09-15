@@ -25,7 +25,7 @@ typedef enum {
 
     /* sw src_reg, immediate(dest_reg) */
     /* dest_reg stored the address */
-    /* sw rs1, imm(rd) */
+    /* sw rs2, imm(rs1) */
     SW,
 
     /* beq src_reg1, src_reg2, address */
@@ -63,5 +63,7 @@ typedef struct {
     (decoded_instruction_t){.operation = NOP, .rd = 0, .rs1 = 0, .rs2 = 0, .imm = 0, .pc = 0}
 
 decoded_instruction_t instruction_decode(u32 asm_instr);
+
+char *instruction_operation_str(operation_t operation);
 
 #endif /* INSTRUCTION_H */

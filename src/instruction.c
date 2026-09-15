@@ -85,7 +85,7 @@ static void parse_instruction(u32 asm_instr, instruction_t instr_type,
             imm2 = (asm_instr >> 25) & 0x3F;
             imm3 = (asm_instr >> 7) & 0x01;
             imm4 = (asm_instr >> 31) & 0x01;
-            imm  = (imm1 << 1) | (imm2 << 5) | (imm3 << 12) | (imm4 << 13);
+            imm  = (imm1 << 1) | (imm2 << 5) | (imm3 << 11) | (imm4 << 12);
 
             dinstr->rs1 = rs1;
             dinstr->rs2 = rs2;
@@ -135,7 +135,7 @@ static operation_t get_operation(u32 opcode, u32 funct3, u32 funct7) {
             break;
         case 0x23:
             if (funct3 == 0x2) {
-                return LW;
+                return SW;
             }
             break;
         case 0x63:
@@ -165,4 +165,29 @@ decoded_instruction_t instruction_decode(u32 asm_instr) {
     parse_instruction(asm_instr, instr_type, &dinstr);
 
     return dinstr;
+}
+
+char *instruction_operation_str(operation_t operation) {
+    switch (operation) {
+        case EOP:
+            return "EOP (End Of Program)";
+        case NOP:
+            return "NOP (No operation)";
+        case ADD:
+            return "ADD";
+        case ADDI:
+            return "ADDI (Add Immediate)";
+        case LW:
+            return "LW (Load Word)";
+        case SW:
+            return "SW (Store Word)";
+        case BEQ:
+            return "BEQ (Branch EQual)";
+        case JAL:
+            return "JAL (Jump And Link)";
+        default:
+            break;
+    }
+
+    return "";
 }

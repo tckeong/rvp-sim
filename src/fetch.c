@@ -6,15 +6,18 @@
 #include "cpu_error.h"
 #include "pipeline_types.h"
 
-#include <stdio.h>
-
+/*
+ * CLOCK_RISING_EDGE: do nothing
+ * CLOCK_FALLING_EDGE: fetch the instruction
+ * 
+ * For branching, it modify pc in CLOCK_RISING_EDGE
+ * Hence waiting in CLOCK_RISING_EDGE, and do the 
+ * actual instruction reading in CLOCK_FALLING_EDGE
+ */
 pipeline_result_t fetch(machine_t *machine, clock_phase_t clock_phase) {
-    pipeline_result_t if_result;
+    static pipeline_result_t if_result;
 
-    printf("Fetching\n");
-
-    if (clock_phase == CLOCK_FALLING_EDGE) {
-        pc_increase(&machine->cpu);
+    if (clock_phase == CLOCK_RISING_EDGE) {
         if_result = pregister_get_IF_ID(&machine->cpu);
         return if_result;
     }
@@ -46,6 +49,8 @@ pipeline_result_t fetch(machine_t *machine, clock_phase_t clock_phase) {
         .result = asm_instr, .dinstr = dinstr_default_value, .state = PSTATE_RUN};
     if_result.dinstr.pc = pc_get_value(&machine->cpu);
 
+    pc_increase(&machine->cpu);
     pregister_set_IF_ID(&machine->cpu, if_result);
+
     return if_result;
 }

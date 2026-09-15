@@ -11,6 +11,7 @@ typedef struct {
 } machine_result_t;
 
 machine_t        machine_init(void);
+machine_result_t machine_set_memory(machine_t *machine, u8 *data, u32 start_addr, u32 length);
 machine_result_t machine_run(machine_t *machine);
 
 #endif /* MACHINE_H */
