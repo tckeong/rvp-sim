@@ -18,7 +18,7 @@ pipeline_result_t fetch(machine_t *machine, clock_phase_t clock_phase) {
     static pipeline_result_t if_result;
 
     if (clock_phase == CLOCK_RISING_EDGE) {
-        if_result = pregister_get_IF_ID(&machine->cpu);
+        if_result = pregister_get_IF(&machine->cpu, PREG_NEXT);
         return if_result;
     }
 
@@ -50,7 +50,7 @@ pipeline_result_t fetch(machine_t *machine, clock_phase_t clock_phase) {
     if_result.dinstr.pc = pc_get_value(&machine->cpu);
 
     pc_increase(&machine->cpu);
-    pregister_set_IF_ID(&machine->cpu, if_result);
+    pregister_set_IF(&machine->cpu, PREG_NEXT, if_result);
 
     return if_result;
 }

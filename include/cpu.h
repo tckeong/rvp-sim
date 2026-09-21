@@ -123,20 +123,29 @@ u32  pc_get_value(cpu_t *cpu);
 void pc_increase(cpu_t *cpu);
 void pc_set_value(cpu_t *cpu, u32 address);
 
-/* IF/ID pipeline register */
-pipeline_result_t pregister_get_IF_ID(cpu_t *cpu);
-void              pregister_set_IF_ID(cpu_t *cpu, pipeline_result_t pipeline_result);
+/* IF pipeline register */
+pipeline_result_t pregister_get_IF(cpu_t *cpu, pipeline_reg_stage_t preg_stage);
+void              pregister_set_IF(cpu_t *cpu, pipeline_reg_stage_t preg_stage,
+                                   pipeline_result_t pipeline_result);
 
-/* ID/EXE pipeline register */
-pipeline_result_t pregister_get_ID_EXE(cpu_t *cpu);
-void              pregister_set_ID_EXE(cpu_t *cpu, pipeline_result_t pipeline_result);
+/* ID pipeline register */
+pipeline_result_t pregister_get_ID(cpu_t *cpu, pipeline_reg_stage_t preg_stage);
+void              pregister_set_ID(cpu_t *cpu, pipeline_reg_stage_t preg_stage,
+                                   pipeline_result_t pipeline_result);
 
-/* EXE/MEM pipeline register */
-pipeline_result_t pregister_get_EXE_MEM(cpu_t *cpu);
-void              pregister_set_EXE_MEM(cpu_t *cpu, pipeline_result_t pipeline_result);
+/* EXE pipeline register */
+pipeline_result_t pregister_get_EXE(cpu_t *cpu, pipeline_reg_stage_t preg_stage);
+void              pregister_set_EXE(cpu_t *cpu, pipeline_reg_stage_t preg_stage,
+                                    pipeline_result_t pipeline_result);
 
-/* MEM/WB pipeline register */
-pipeline_result_t pregister_get_MEM_WB(cpu_t *cpu);
-void              pregister_set_MEM_WB(cpu_t *cpu, pipeline_result_t pipeline_result);
+/* MEM pipeline register */
+pipeline_result_t pregister_get_MEM(cpu_t *cpu, pipeline_reg_stage_t preg_stage);
+void              pregister_set_MEM(cpu_t *cpu, pipeline_reg_stage_t preg_stage,
+                                    pipeline_result_t pipeline_result);
+
+/* WB pipeline register */
+pipeline_result_t pregister_get_WB(cpu_t *cpu, pipeline_reg_stage_t preg_stage);
+void              pregister_set_WB(cpu_t *cpu, pipeline_reg_stage_t preg_stage,
+                                   pipeline_result_t pipeline_result);
 
 #endif /* CPU_H */

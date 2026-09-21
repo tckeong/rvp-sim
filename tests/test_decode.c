@@ -37,6 +37,14 @@ decoded_instruction_t test_decode_instruction(char *test_title, machine_t *machi
         return ws(decoded_instruction_t);
     }
 
+    presult = decode(machine, CLOCK_FALLING_EDGE);
+    if (presult.state == PSTATE_FAULT) {
+        char *error_message = cpu_error_message(machine->cpu.cpu_error);
+        printf("Error happened while decoding: %s\n", error_message);
+
+        return ws(decoded_instruction_t);
+    }
+
     decoded_instruction_t dinstr = presult.dinstr;
     printf("%s: Decode successful: operation: %s, rd: %d, rs1: %d, rs2: %d, imm: %d, pc: 0x%x\n",
            test_title, instruction_operation_str(dinstr.operation), dinstr.rd, dinstr.rs1,

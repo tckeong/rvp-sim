@@ -191,3 +191,27 @@ char *instruction_operation_str(operation_t operation) {
 
     return "";
 }
+
+bool instruction_is_branch(decoded_instruction_t dinstr) {
+    switch (dinstr.operation) {
+        case BEQ:
+        case JAL:
+            return true;
+        default:
+            break;
+    }
+
+    return false;
+}
+
+bool instruction_is_mem_access(decoded_instruction_t dinstr) {
+    switch (dinstr.operation) {
+        case SW:
+        case LW:
+            return true;
+        default:
+            break;
+    }
+
+    return false;
+}

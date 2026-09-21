@@ -7,8 +7,6 @@
 /* wildcard struct */
 #define ws(t) (t){0}
 
-typedef enum { CLOCK_RISING_EDGE, CLOCK_FALLING_EDGE } clock_phase_t;
-
 typedef struct {
     cpu_t    cpu;
     memory_t memory;

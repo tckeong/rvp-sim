@@ -65,5 +65,7 @@ typedef struct {
 decoded_instruction_t instruction_decode(u32 asm_instr);
 
 char *instruction_operation_str(operation_t operation);
+bool  instruction_is_branch(decoded_instruction_t dinstr);
+bool  instruction_is_mem_access(decoded_instruction_t dinstr);
 
 #endif /* INSTRUCTION_H */

@@ -39,34 +39,47 @@ void pc_set_value(cpu_t *cpu, u32 address) {
     cpu->pc = address;
 }
 
-pipeline_result_t pregister_get_IF_ID(cpu_t *cpu) {
-    return pipeline_get_result(&cpu->pipeline_register, IF_ID);
+pipeline_result_t pregister_get_IF(cpu_t *cpu, pipeline_reg_stage_t preg_stage) {
+    return pipeline_get_result(&cpu->pipeline_register, IF, preg_stage);
 }
 
-void pregister_set_IF_ID(cpu_t *cpu, pipeline_result_t pipeline_result) {
-    pipeline_set_result(&cpu->pipeline_register, IF_ID, pipeline_result);
+void pregister_set_IF(cpu_t *cpu, pipeline_reg_stage_t preg_stage,
+                      pipeline_result_t pipeline_result) {
+    pipeline_set_result(&cpu->pipeline_register, IF, preg_stage, pipeline_result);
 }
 
-pipeline_result_t pregister_get_ID_EXE(cpu_t *cpu) {
-    return pipeline_get_result(&cpu->pipeline_register, ID_EXE);
+pipeline_result_t pregister_get_ID(cpu_t *cpu, pipeline_reg_stage_t preg_stage) {
+    return pipeline_get_result(&cpu->pipeline_register, ID, preg_stage);
 }
 
-void pregister_set_ID_EXE(cpu_t *cpu, pipeline_result_t pipeline_result) {
-    pipeline_set_result(&cpu->pipeline_register, ID_EXE, pipeline_result);
+void pregister_set_ID(cpu_t *cpu, pipeline_reg_stage_t preg_stage,
+                      pipeline_result_t pipeline_result) {
+    pipeline_set_result(&cpu->pipeline_register, ID, preg_stage, pipeline_result);
 }
 
-pipeline_result_t pregister_get_EXE_MEM(cpu_t *cpu) {
-    return pipeline_get_result(&cpu->pipeline_register, EXE_MEM);
+pipeline_result_t pregister_get_EXE(cpu_t *cpu, pipeline_reg_stage_t preg_stage) {
+    return pipeline_get_result(&cpu->pipeline_register, EXE, preg_stage);
 }
 
-void pregister_set_EXE_MEM(cpu_t *cpu, pipeline_result_t pipeline_result) {
-    pipeline_set_result(&cpu->pipeline_register, EXE_MEM, pipeline_result);
+void pregister_set_EXE(cpu_t *cpu, pipeline_reg_stage_t preg_stage,
+                       pipeline_result_t pipeline_result) {
+    pipeline_set_result(&cpu->pipeline_register, EXE, preg_stage, pipeline_result);
 }
 
-pipeline_result_t pregister_get_MEM_WB(cpu_t *cpu) {
-    return pipeline_get_result(&cpu->pipeline_register, MEM_WB);
+pipeline_result_t pregister_get_MEM(cpu_t *cpu, pipeline_reg_stage_t preg_stage) {
+    return pipeline_get_result(&cpu->pipeline_register, MEM, preg_stage);
 }
 
-void pregister_set_MEM_WB(cpu_t *cpu, pipeline_result_t pipeline_result) {
-    pipeline_set_result(&cpu->pipeline_register, MEM_WB, pipeline_result);
+void pregister_set_MEM(cpu_t *cpu, pipeline_reg_stage_t preg_stage,
+                       pipeline_result_t pipeline_result) {
+    pipeline_set_result(&cpu->pipeline_register, MEM, preg_stage, pipeline_result);
+}
+
+pipeline_result_t pregister_get_WB(cpu_t *cpu, pipeline_reg_stage_t preg_stage) {
+    return pipeline_get_result(&cpu->pipeline_register, WB, preg_stage);
+}
+
+void pregister_set_WB(cpu_t *cpu, pipeline_reg_stage_t preg_stage,
+                      pipeline_result_t pipeline_result) {
+    pipeline_set_result(&cpu->pipeline_register, WB, preg_stage, pipeline_result);
 }
