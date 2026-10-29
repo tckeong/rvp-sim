@@ -7,11 +7,13 @@
 #include "cpu.hpp"
 #include "memory.hpp"
 
-class MachineState {
+class MachineState
+{
 public:
     enum Kind { Running, Halted };
 
-    MachineState(Kind value) : value(value) {}
+    MachineState(Kind value)
+        : value(value) {};
 
     std::string to_string() const;
 
@@ -26,9 +28,12 @@ struct MachineStatus {
     MachineState state;
     std::string  message;
 
-    MachineStatus() : state(MachineState::Kind::Running), message{0} {};
+    MachineStatus()
+        : state(MachineState::Kind::Running),
+          message{0} {};
     MachineStatus(MachineState::Kind state, const std::string message)
-        : state(state), message(message) {};
+        : state(state),
+          message(message) {};
 
     std::string error_message() const { return message; }
 };
@@ -37,9 +42,12 @@ struct Machine {
     Cpu    cpu;
     Memory memory;
 
-    Machine() : cpu(), memory() {};
+    Machine()
+        : cpu(),
+          memory() {};
 
     MachineStatus set_memory(const std::vector<u8> &data, u32 start_addr);
+    MachineStatus set_eop_instruction(i32 addr = -1);
     MachineStatus run();
 };
 

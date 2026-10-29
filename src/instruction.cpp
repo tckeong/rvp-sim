@@ -22,7 +22,8 @@
  *  funct7 : 7 bits, 0x7F
  */
 
-InstrFormat::InstrFormat(u32 opcode) {
+InstrFormat::InstrFormat(u32 opcode)
+{
     switch (opcode) {
         case 0x33:
             value = R_type;
@@ -48,8 +49,8 @@ InstrFormat::InstrFormat(u32 opcode) {
 
 /* fill in the given Instruction ptr */
 /* https://docs.riscv.org/reference/isa/v20260120/unpriv/rv-32-64g.html */
-static void parse_instruction(u32 instr_bytes, const InstrFormat &instr_format,
-                              Instruction *instr) {
+static void parse_instruction(u32 instr_bytes, const InstrFormat &instr_format, Instruction *instr)
+{
     u32 rd  = (instr_bytes >> 7) & 0x1F;
     u32 rs1 = (instr_bytes >> 15) & 0x1F;
     u32 rs2 = (instr_bytes >> 20) & 0x1F;
@@ -133,56 +134,58 @@ static void parse_instruction(u32 instr_bytes, const InstrFormat &instr_format,
     }
 }
 
-Operation::Operation(u32 opcode, u32 funct3, u32 funct7) {
+Operation::Operation(u32 opcode, u32 funct3, u32 funct7)
+{
     value = NOP;
 
     switch (opcode) {
-        case 0x33: {
+        case 0x00:
+            if (funct3 == 0x0 && funct7 == 0x7F) {
+                value = EOP;
+            }
+            break;
+
+        case 0x33:
             if (funct3 == 0x0 && funct7 == 0x0) {
                 value = ADD;
             }
             break;
-        }
 
-        case 0x13: {
+        case 0x13:
             if (funct3 == 0x0) {
                 value = ADDI;
             }
             break;
-        }
 
-        case 0x03: {
+        case 0x03:
             if (funct3 == 0x2) {
                 value = LW;
             }
             break;
-        }
 
-        case 0x23: {
+        case 0x23:
             if (funct3 == 0x2) {
                 value = SW;
             }
             break;
-        }
 
-        case 0x63: {
+        case 0x63:
             if (funct3 == 0x0) {
                 value = BEQ;
             }
             break;
-        }
 
-        case 0x6F: {
+        case 0x6F:
             value = JAL;
             break;
-        }
 
         default:
             break;
     }
 }
 
-std::string Operation::to_string() const {
+std::string Operation::to_string() const
+{
     switch (value) {
         case EOP:
             return "EOP (End Of Program)";
@@ -207,7 +210,8 @@ std::string Operation::to_string() const {
     return "";
 }
 
-bool Operation::is_branch() const {
+bool Operation::is_branch() const
+{
     switch (value) {
         case BEQ:
         case JAL:
@@ -219,7 +223,8 @@ bool Operation::is_branch() const {
     return false;
 }
 
-bool Operation::is_mem_access() const {
+bool Operation::is_mem_access() const
+{
     switch (value) {
         case LW:
         case SW:
@@ -231,7 +236,8 @@ bool Operation::is_mem_access() const {
     return false;
 }
 
-Instruction::Instruction(u32 instr_bytes) {
+Instruction::Instruction(u32 instr_bytes)
+{
     u32 opcode = instr_bytes & 0x7F;
     u32 funct3 = (instr_bytes >> 12) & 0x07;
     u32 funct7 = (instr_bytes >> 25) & 0x7F;
@@ -247,7 +253,8 @@ bool Instruction::is_branch() const { return this->operation.is_branch(); }
 
 bool Instruction::is_mem_access() const { return this->operation.is_mem_access(); }
 
-std::string Instruction::to_string() const {
+std::string Instruction::to_string() const
+{
     std::string result = this->operation.to_string();
 
     result += " rd: " + std::to_string(this->rd);

@@ -9,7 +9,8 @@ class Operation;
 class InstrFormat;
 struct Instruction;
 
-class Operation {
+class Operation
+{
 public:
     enum Kind {
         /* end of program terminator */
@@ -47,8 +48,10 @@ public:
         JAL
     };
 
-    Operation() : value(EOP) {}
-    explicit Operation(Kind v) : value(v) {}
+    Operation()
+        : value(EOP) {};
+    explicit Operation(Kind v)
+        : value(v) {};
     Operation(u32 opcode, u32 funct3, u32 funct7);
 
     bool operator==(const Operation &other) const { return value == other.value; }
@@ -64,7 +67,8 @@ private:
     Kind value;
 };
 
-class InstrFormat {
+class InstrFormat
+{
 public:
     enum Kind {
         R_type,
@@ -77,8 +81,10 @@ public:
         Unknown
     };
 
-    InstrFormat() : value(Unknown) {}
-    InstrFormat(Kind v) : value(v) {}
+    InstrFormat()
+        : value(Unknown) {};
+    InstrFormat(Kind v)
+        : value(v) {};
     InstrFormat(u32 opcode);
 
     bool operator==(const InstrFormat &other) const { return value == other.value; }
@@ -92,13 +98,14 @@ private:
 
 struct Instruction {
     Operation operation;
-    u32       rd;
-    u32       rs1;
-    u32       rs2;
-    u32       imm;
-    u32       pc;
+    u32       rd  = 0;
+    u32       rs1 = 0;
+    u32       rs2 = 0;
+    u32       imm = 0;
+    u32       pc  = 0;
 
-    Instruction() : operation(Operation::NOP), rd(0), rs1(0), rs2(0), imm(0), pc(0) {}
+    Instruction()
+        : operation(Operation::NOP) {};
     Instruction(u32 instr_bytes);
 
     bool        is_branch() const;

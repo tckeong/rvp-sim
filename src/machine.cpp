@@ -1,10 +1,10 @@
 #include "machine.hpp"
-
 #include "pipeline.hpp"
 
 #include <print>
 
-std::string MachineState::to_string() const {
+std::string MachineState::to_string() const
+{
     switch (value) {
         case Running:
             return "Running";
@@ -15,7 +15,8 @@ std::string MachineState::to_string() const {
     }
 }
 
-MachineStatus Machine::set_memory(const std::vector<u8> &data, u32 start_addr) {
+MachineStatus Machine::set_memory(const std::vector<u8> &data, u32 start_addr)
+{
 
     for (u32 i = 0; i < data.size(); i++) {
         auto mresult = memory.write_byte(start_addr + i, data[i]);
@@ -28,8 +29,27 @@ MachineStatus Machine::set_memory(const std::vector<u8> &data, u32 start_addr) {
     return MachineStatus(MachineState::Running, "Memory initialized successfully");
 }
 
-MachineStatus Machine::run() {
-    MachineStatus   result;
+/*
+ * If addr = -1, EOP instruction will be set at the current PC
+ */
+MachineStatus Machine::set_eop_instruction(i32 addr)
+{
+    if (addr < 0) {
+        addr = cpu.get_pc();
+    }
+
+    auto mresult = memory.write_byte(addr + 3, 0xFF);
+
+    if (mresult.status == MemStatus::Error) {
+        return MachineStatus(MachineState::Halted, "Memory access error");
+    }
+
+    return MachineStatus(MachineState::Running, "EOP instruction set successfully");
+}
+
+MachineStatus Machine::run()
+{
+    MachineStatus   result = set_eop_instruction();
     PipelinePayload pipeline_payload;
 
     while (1) {
