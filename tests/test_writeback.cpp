@@ -10,7 +10,8 @@
 #include <print>
 #include <cassert>
 
-int main(void) {
+int main(void)
+{
     printf("==================================================\n");
     printf("Test Writeback:\n");
 
@@ -80,7 +81,7 @@ int main(void) {
     test_result = test_common.run();
     payload     = test_result.payload;
 
-    std::print("The result value of data4: 0x%x\n", payload.value);
+    std::print("The result value of data4: 0x{:x}\n", payload.value);
     assert(payload.value == 0x35343332);
     assert(machine.cpu.get_register(RiscvRegister::X3) == 0x35343332);
 

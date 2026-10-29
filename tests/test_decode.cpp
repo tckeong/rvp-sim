@@ -10,7 +10,8 @@
 #include <print>
 #include <cassert>
 
-int main(void) {
+int main(void)
+{
     std::print("==================================================\n");
     std::print("Test Decode:\n");
 
@@ -111,6 +112,18 @@ int main(void) {
     assert(payload.instr.operation == Operation::JAL);
     assert(payload.instr.rd == 1);
     assert(payload.instr.imm == 8);
+
+    /* eop */
+    std::vector<u8> data7 = {0x00, 0x00, 0x00, 0xFF};
+
+    if (test_common.reset_memory(data7, 0, 0).status == TestStatus::Failure) {
+        return 1;
+    }
+
+    test_result = test_common.run();
+    payload     = test_result.payload;
+
+    assert(payload.instr.operation == Operation::EOP);
 
     std::print("\nEnd of Test Decode\n");
     std::print("==================================================\n\n");

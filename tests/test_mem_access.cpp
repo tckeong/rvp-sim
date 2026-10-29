@@ -10,7 +10,8 @@
 #include <cassert>
 #include <print>
 
-int main(void) {
+int main(void)
+{
     std::print("==================================================\n");
     std::print("Test MEM Access:\n");
 
@@ -72,7 +73,11 @@ int main(void) {
 
     std::print("The result value of data3: {}\n", payload.value);
     assert(payload.value == 8);
-    assert(machine.cpu.get_pc() == 8);
+    /*
+     * After branch taken, pc = 8, and the next instruction is at address 8
+     * In the next cycle falling edge, pc will fetch and update to 12
+     */
+    assert(machine.cpu.get_pc() == 12);
 
     /* jal x1, +8 */
     std::vector<u8> data4 = {0xEF, 0x00, 0x80, 0x00};
