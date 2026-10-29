@@ -14,7 +14,8 @@
  * Hence waiting in CLOCK_RISING_EDGE, and do the 
  * actual instruction reading in CLOCK_FALLING_EDGE
  */
-PipelinePayload fetch(Machine *machine, ClockPhase clock_phase) {
+PipelinePayload fetch(Machine *machine, ClockPhase clock_phase)
+{
     if (clock_phase == ClockPhase::RisingEdge) {
         return machine->cpu.get_preg_IF(PregSlot::Next);
     }

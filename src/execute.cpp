@@ -10,7 +10,8 @@
  * Clock Falling Edge: execute the instruction in EXE current pipeline register and store to EXE next pipeline register
  * Return the result of the execution.
  */
-PipelinePayload execute(Machine *machine, ClockPhase clock_phase) {
+PipelinePayload execute(Machine *machine, ClockPhase clock_phase)
+{
     if (clock_phase == ClockPhase::RisingEdge) {
         auto id_result = machine->cpu.get_preg_ID(PregSlot::Next);
         machine->cpu.set_preg_EXE(PregSlot::Current, id_result);
@@ -25,40 +26,32 @@ PipelinePayload execute(Machine *machine, ClockPhase clock_phase) {
     PipelinePayload exe_payload;
 
     exe_payload.instr = instr;
-    exe_payload.state = PipelineState::Running;
+    exe_payload.state = id_payload.state;
 
     switch (instr.operation) {
-        case Operation::ADD: {
+        case Operation::ADD:
             exe_payload.value = instr.rs1 + instr.rs2;
             break;
-        }
 
-        case Operation::ADDI: {
+        case Operation::ADDI:
             exe_payload.value = instr.rs1 + instr.imm;
             break;
-        }
 
-        case Operation::LW: {
+        case Operation::LW:
             exe_payload.value = instr.rs1 + instr.imm;
             break;
-        }
 
-        case Operation::SW: {
+        case Operation::SW:
             exe_payload.value = instr.rs1 + instr.imm;
             break;
-        }
 
-        case Operation::BEQ: {
-            u32 diff          = instr.rs1 - instr.rs2;
-            exe_payload.value = (diff == 0) ? instr.pc + instr.imm : instr.pc + 4;
-
+        case Operation::BEQ:
+            exe_payload.value = (instr.rs1 == instr.rs2) ? instr.pc + instr.imm : instr.pc + 4;
             break;
-        }
 
-        case Operation::JAL: {
+        case Operation::JAL:
             exe_payload.value = instr.pc + instr.imm;
             break;
-        }
 
         default:
             break;

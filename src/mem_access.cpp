@@ -7,7 +7,8 @@
 #include "memory.hpp"
 #include "pipeline_types.hpp"
 
-PipelinePayload mem_access(Machine *machine, ClockPhase clock_phase) {
+PipelinePayload mem_access(Machine *machine, ClockPhase clock_phase)
+{
     if (clock_phase == ClockPhase::RisingEdge) {
         auto exe_payload = machine->cpu.get_preg_EXE(PregSlot::Next);
         machine->cpu.set_preg_MEM(PregSlot::Current, exe_payload);
@@ -31,7 +32,7 @@ PipelinePayload mem_access(Machine *machine, ClockPhase clock_phase) {
     PipelinePayload mem_payload;
 
     mem_payload.instr = exe_payload.instr;
-    mem_payload.state = PipelineState::Running;
+    mem_payload.state = exe_payload.state;
 
     MemResult result_byte1;
     MemResult result_byte2;

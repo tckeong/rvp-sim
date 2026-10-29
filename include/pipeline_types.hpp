@@ -33,20 +33,37 @@ struct PipelinePayload {
     Instruction   instr;
     u32           value;
 
-    PipelinePayload() : state(PipelineState::Running), instr(), value(0) {}
-    PipelinePayload(PipelineState state) : state(state), instr(), value(0) {}
-    PipelinePayload(PipelineState state, u32 value) : state(state), instr(), value(value) {}
-    PipelinePayload(PipelineState state, Instruction instr, u32 value)
-        : state(state), instr(instr), value(value) {}
+    PipelinePayload()
+        : state(PipelineState::Running),
+          instr(),
+          value(0) {};
 
-    bool is_end() const { return state == PipelineState::Ended; }
+    PipelinePayload(PipelineState state)
+        : state(state),
+          instr(),
+          value(0) {};
+
+    PipelinePayload(PipelineState state, u32 value)
+        : state(state),
+          instr(),
+          value(value) {};
+
+    PipelinePayload(PipelineState state, Instruction instr, u32 value)
+        : state(state),
+          instr(instr),
+          value(value) {};
+
+    bool is_end() const { return state == PipelineState::Ended || state == PipelineState::Fault; }
 
     std::string to_string() const;
 };
 
-class PipelineRegisters {
+class PipelineRegisters
+{
 public:
-    PipelineRegisters() : current{PipelinePayload()}, next{PipelinePayload()} {}
+    PipelineRegisters()
+        : current{PipelinePayload()},
+          next{PipelinePayload()} {};
 
     PipelinePayload get_payload(PipelineStage stage, PregSlot slot) const;
     void            set_payload(PipelineStage stage, PregSlot slot, PipelinePayload payload);

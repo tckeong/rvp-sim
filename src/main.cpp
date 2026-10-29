@@ -2,11 +2,12 @@
 
 #include "machine.hpp"
 
-int main() {
+int main()
+{
     Machine       machine;
     MachineStatus status = machine.run();
 
-    std::print("{}", status.message);
+    std::print("{}\n", status.message);
 
     return 0;
 }

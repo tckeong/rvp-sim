@@ -3,7 +3,8 @@
 
 #include <string>
 
-class CpuError {
+class CpuError
+{
 public:
     enum Kind {
         NoError = 0,
@@ -13,7 +14,8 @@ public:
         InvalidPipelineRegister
     };
 
-    CpuError(Kind value) : value(value) {}
+    CpuError(Kind value)
+        : value(value) {};
 
     std::string to_string() const;
 

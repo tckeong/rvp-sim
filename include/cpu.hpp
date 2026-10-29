@@ -11,9 +11,14 @@
 
 enum class RiscvRegister;
 
-class Cpu {
+class Cpu
+{
 public:
-    Cpu() : registers{0}, pc(0), pipeline_registers(), error(CpuError::NoError) {};
+    Cpu()
+        : registers{0},
+          pc(0),
+          pipeline_registers(),
+          error(CpuError::NoError) {};
     void        set_error(CpuError error);
     std::string error_message();
 
