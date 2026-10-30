@@ -1,7 +1,6 @@
-daily_plan.md
-implementation.md
 compile_commands.json
 .clang-format
 
 .cache/
 build/
+docs/
