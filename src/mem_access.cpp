@@ -14,7 +14,10 @@ PipelinePayload mem_access(Machine *machine, ClockPhase clock_phase)
         machine->cpu.set_preg_MEM(PregSlot::Current, exe_payload);
 
         if (exe_payload.instr.is_branch()) {
-            machine->cpu.set_pc(exe_payload.value);
+            if (exe_payload.value != exe_payload.instr.pc + 4) {
+                machine->cpu.flush_pipeline_registers();
+                machine->cpu.set_pc(exe_payload.value);
+            }
         }
 
         auto mem_payload = machine->cpu.get_preg_MEM(PregSlot::Next);
@@ -56,9 +59,9 @@ PipelinePayload mem_access(Machine *machine, ClockPhase clock_phase)
     u8 byte8;
 
     switch (exe_payload.instr.operation) {
-        case Operation::SW: {
+        case Operation::SW:
             addr = exe_payload.value;
-            data = exe_payload.instr.rs2;
+            data = exe_payload.instr.rs2.value;
 
             byte1 = data & 0xFF;
             byte2 = (data >> 8) & 0xFF;
@@ -82,9 +85,8 @@ PipelinePayload mem_access(Machine *machine, ClockPhase clock_phase)
 
             mem_payload.value = data;
             break;
-        }
 
-        case Operation::LW: {
+        case Operation::LW:
             addr = exe_payload.value;
 
             result_byte1 = machine->memory.read_byte(addr);
@@ -111,7 +113,6 @@ PipelinePayload mem_access(Machine *machine, ClockPhase clock_phase)
             mem_payload.value = data;
 
             break;
-        }
 
         default:
             break;

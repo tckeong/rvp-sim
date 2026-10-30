@@ -1,7 +1,6 @@
 #ifndef TYPES_H
 #define TYPES_H
 
-#include "cpu.hpp"
-#include "memory.hpp"
+struct Machine;
 
 #endif /* TYPES_H */

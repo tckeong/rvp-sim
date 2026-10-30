@@ -2,7 +2,8 @@
 
 #include <format>
 
-PipelinePayload PipelineRegisters::get_payload(PipelineStage stage, PregSlot slot) const {
+PipelinePayload PipelineRegisters::get_payload(PipelineStage stage, PregSlot slot) const
+{
     size_t stage_idx = static_cast<size_t>(stage);
 
     if (slot == PregSlot::Current) {
@@ -12,7 +13,8 @@ PipelinePayload PipelineRegisters::get_payload(PipelineStage stage, PregSlot slo
     return next[stage_idx];
 }
 
-void PipelineRegisters::set_payload(PipelineStage stage, PregSlot slot, PipelinePayload payload) {
+void PipelineRegisters::set_payload(PipelineStage stage, PregSlot slot, PipelinePayload payload)
+{
     size_t stage_idx = static_cast<size_t>(stage);
 
     if (slot == PregSlot::Current) {
@@ -22,7 +24,21 @@ void PipelineRegisters::set_payload(PipelineStage stage, PregSlot slot, Pipeline
     }
 }
 
-std::string PipelinePayload::to_string() const {
+void PipelineRegisters::reset()
+{
+    for (size_t i = 0; i < PIPELINE_STAGE_COUNT; ++i) {
+        if (i == static_cast<size_t>(PipelineStage::MEM)) {
+            // reserve the MEM stage pipeline register
+            continue;
+        }
+
+        current[i] = PipelinePayload();
+        next[i]    = PipelinePayload();
+    }
+}
+
+std::string PipelinePayload::to_string() const
+{
     std::string state_str;
     switch (state) {
         case PipelineState::Running:

@@ -4,6 +4,7 @@
 #include "cpu.hpp"
 #include "instruction.hpp"
 #include "pipeline_types.hpp"
+#include "hazard.hpp"
 
 /*
  * Clock Rising Edge: fetch the ID next pipeline register and store to EXE current pipeline register. Return previous EXE next pipeline register
@@ -28,29 +29,34 @@ PipelinePayload execute(Machine *machine, ClockPhase clock_phase)
     exe_payload.instr = instr;
     exe_payload.state = id_payload.state;
 
-    switch (instr.operation) {
+    exe_payload.instr.rs1.value = forward_operand(machine, exe_payload.instr.rs1);
+    exe_payload.instr.rs2.value = forward_operand(machine, exe_payload.instr.rs2);
+
+    switch (exe_payload.instr.operation) {
         case Operation::ADD:
-            exe_payload.value = instr.rs1 + instr.rs2;
+            exe_payload.value = exe_payload.instr.rs1.value + exe_payload.instr.rs2.value;
             break;
 
         case Operation::ADDI:
-            exe_payload.value = instr.rs1 + instr.imm;
+            exe_payload.value = exe_payload.instr.rs1.value + exe_payload.instr.imm;
             break;
 
         case Operation::LW:
-            exe_payload.value = instr.rs1 + instr.imm;
+            exe_payload.value = exe_payload.instr.rs1.value + exe_payload.instr.imm;
             break;
 
         case Operation::SW:
-            exe_payload.value = instr.rs1 + instr.imm;
+            exe_payload.value = exe_payload.instr.rs1.value + exe_payload.instr.imm;
             break;
 
         case Operation::BEQ:
-            exe_payload.value = (instr.rs1 == instr.rs2) ? instr.pc + instr.imm : instr.pc + 4;
+            exe_payload.value = (exe_payload.instr.rs1.value == exe_payload.instr.rs2.value)
+                                    ? exe_payload.instr.pc + exe_payload.instr.imm
+                                    : exe_payload.instr.pc + 4;
             break;
 
         case Operation::JAL:
-            exe_payload.value = instr.pc + instr.imm;
+            exe_payload.value = exe_payload.instr.pc + exe_payload.instr.imm;
             break;
 
         default:

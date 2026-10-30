@@ -62,6 +62,7 @@ public:
     std::string to_string() const;
     bool        is_branch() const;
     bool        is_mem_access() const;
+    bool        writes_register() const;
 
 private:
     Kind value;
@@ -96,20 +97,34 @@ private:
     Kind value;
 };
 
+struct RegisterStatus {
+    u32 idx;
+    u32 value;
+
+    RegisterStatus()
+        : idx(0),
+          value(0) {};
+};
+
 struct Instruction {
-    Operation operation;
-    u32       rd  = 0;
-    u32       rs1 = 0;
-    u32       rs2 = 0;
-    u32       imm = 0;
-    u32       pc  = 0;
+    Operation      operation;
+    RegisterStatus rd;
+    RegisterStatus rs1;
+    RegisterStatus rs2;
+
+    u32 imm = 0;
+    u32 pc  = 0;
 
     Instruction()
-        : operation(Operation::NOP) {};
+        : operation(Operation::NOP),
+          rd(),
+          rs1(),
+          rs2() {};
     Instruction(u32 instr_bytes);
 
     bool        is_branch() const;
     bool        is_mem_access() const;
+    bool        writes_register() const;
     std::string to_string() const;
 
     static Instruction default_value() { return Instruction(); }

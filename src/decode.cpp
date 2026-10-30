@@ -3,6 +3,7 @@
 #include "cpu.hpp"
 #include "instruction.hpp"
 #include "pipeline_types.hpp"
+#include "hazard.hpp"
 
 static u32 resolve_sign_extend(u32 value, u8 bits)
 {
@@ -12,70 +13,27 @@ static u32 resolve_sign_extend(u32 value, u8 bits)
 
 static void resolve_values(Machine *machine, Instruction *instr)
 {
-    Operation operation = instr->operation;
+    instr->rs1.value = read_register(machine, instr->rs1.idx);
+    instr->rs2.value = read_register(machine, instr->rs2.idx);
 
-    u32 rs1_value;
-    u32 rs2_value;
-    u32 imm_value;
-
-    switch (operation) {
-        case Operation::ADD: {
-            rs1_value = machine->cpu.get_register(instr->rs1);
-            rs2_value = machine->cpu.get_register(instr->rs2);
-
-            instr->rs1 = rs1_value;
-            instr->rs2 = rs2_value;
-
+    switch (instr->operation) {
+        case Operation::ADDI:
+        case Operation::LW:
+        case Operation::SW:
+            instr->imm = resolve_sign_extend(instr->imm, 12);
             break;
-        }
-        case Operation::ADDI: {
-            rs1_value = machine->cpu.get_register(instr->rs1);
-            imm_value = resolve_sign_extend(instr->imm, 12);
 
-            instr->rs1 = rs1_value;
-            instr->imm = imm_value;
-
+        case Operation::BEQ:
+            instr->imm = resolve_sign_extend(instr->imm, 13);
             break;
-        }
-        case Operation::LW: {
-            rs1_value = machine->cpu.get_register(instr->rs1);
-            imm_value = resolve_sign_extend(instr->imm, 12);
 
-            instr->rs1 = rs1_value;
-            instr->imm = imm_value;
-
+        case Operation::JAL:
+            instr->imm = resolve_sign_extend(instr->imm, 21);
             break;
-        }
-        case Operation::SW: {
-            rs1_value = machine->cpu.get_register(instr->rs1);
-            rs2_value = machine->cpu.get_register(instr->rs2);
-            imm_value = resolve_sign_extend(instr->imm, 12);
 
-            instr->rs1 = rs1_value;
-            instr->rs2 = rs2_value;
-            instr->imm = imm_value;
-
-            break;
-        }
-        case Operation::BEQ: {
-            rs1_value = machine->cpu.get_register(instr->rs1);
-            rs2_value = machine->cpu.get_register(instr->rs2);
-            imm_value = resolve_sign_extend(instr->imm, 13);
-
-            instr->rs1 = rs1_value;
-            instr->rs2 = rs2_value;
-            instr->imm = imm_value;
-
-            break;
-        }
-        case Operation::JAL: {
-            imm_value  = resolve_sign_extend(instr->imm, 21);
-            instr->imm = imm_value;
-
-            break;
-        }
         default:
             /*
+             * ADD: no immediate
              * EOP
              * NOP
              */
@@ -99,6 +57,13 @@ PipelinePayload decode(Machine *machine, ClockPhase clock_phase)
 
     auto if_payload  = machine->cpu.get_preg_ID(PregSlot::Current);
     u32  instr_bytes = if_payload.value;
+
+    if (load_stall(machine)) {
+        /* send a bubble to EX; ID current is latched again from IF next on the next rising edge */
+        PipelinePayload bubble;
+        machine->cpu.set_preg_ID(PregSlot::Next, bubble);
+        return bubble;
+    }
 
     Instruction instr(instr_bytes);
     instr.pc = if_payload.instr.pc;

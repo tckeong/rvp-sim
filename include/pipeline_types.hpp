@@ -6,13 +6,6 @@
 #include "common.hpp"
 #include "instruction.hpp"
 
-/*
- * Only need registers for:
- * IF / ID
- * ID / EXE
- * EXE / MEM
- * MEM / WB
- */
 #define PIPELINE_STAGE_COUNT    5
 #define PIPELINE_REGISTER_COUNT 5
 
@@ -54,6 +47,11 @@ struct PipelinePayload {
           value(value) {};
 
     bool is_end() const { return state == PipelineState::Ended || state == PipelineState::Fault; }
+    u32  rd_value() const { return instr.operation == Operation::JAL ? instr.pc + 4 : value; }
+    bool writes_register(u32 reg) const
+    {
+        return reg != 0 && instr.writes_register() && instr.rd.idx == reg;
+    }
 
     std::string to_string() const;
 };
@@ -67,6 +65,8 @@ public:
 
     PipelinePayload get_payload(PipelineStage stage, PregSlot slot) const;
     void            set_payload(PipelineStage stage, PregSlot slot, PipelinePayload payload);
+
+    void reset();
 
 private:
     /*

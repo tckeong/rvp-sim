@@ -63,9 +63,9 @@ static void parse_instruction(u32 instr_bytes, const InstrFormat &instr_format, 
 
     switch (instr_format) {
         case InstrFormat::R_type: {
-            instr->rd  = rd;
-            instr->rs1 = rs1;
-            instr->rs2 = rs2;
+            instr->rd.idx  = rd;
+            instr->rs1.idx = rs1;
+            instr->rs2.idx = rs2;
 
             break;
         }
@@ -73,9 +73,9 @@ static void parse_instruction(u32 instr_bytes, const InstrFormat &instr_format, 
         case InstrFormat::I_type: {
             imm = (instr_bytes >> 20) & 0xFFF;
 
-            instr->rd  = rd;
-            instr->rs1 = rs1;
-            instr->imm = imm;
+            instr->rd.idx  = rd;
+            instr->rs1.idx = rs1;
+            instr->imm     = imm;
 
             break;
         }
@@ -85,9 +85,9 @@ static void parse_instruction(u32 instr_bytes, const InstrFormat &instr_format, 
             imm2 = (instr_bytes >> 25) & 0x7F;
             imm  = (imm2 << 5) | imm1;
 
-            instr->rs1 = rs1;
-            instr->rs2 = rs2;
-            instr->imm = imm;
+            instr->rs1.idx = rs1;
+            instr->rs2.idx = rs2;
+            instr->imm     = imm;
 
             break;
         }
@@ -99,9 +99,9 @@ static void parse_instruction(u32 instr_bytes, const InstrFormat &instr_format, 
             imm4 = (instr_bytes >> 31) & 0x01;
             imm  = (imm1 << 1) | (imm2 << 5) | (imm3 << 11) | (imm4 << 12);
 
-            instr->rs1 = rs1;
-            instr->rs2 = rs2;
-            instr->imm = imm;
+            instr->rs1.idx = rs1;
+            instr->rs2.idx = rs2;
+            instr->imm     = imm;
 
             break;
         }
@@ -110,8 +110,8 @@ static void parse_instruction(u32 instr_bytes, const InstrFormat &instr_format, 
             imm1 = (instr_bytes >> 12) & 0xFFFFF;
             imm  = (imm1 << 12);
 
-            instr->rd  = rd;
-            instr->imm = imm;
+            instr->rd.idx = rd;
+            instr->imm    = imm;
 
             break;
         }
@@ -123,8 +123,8 @@ static void parse_instruction(u32 instr_bytes, const InstrFormat &instr_format, 
             imm4 = (instr_bytes >> 31) & 0x01;
             imm  = (imm1 << 1) | (imm2 << 11) | (imm3 << 12) | (imm4 << 20);
 
-            instr->rd  = rd;
-            instr->imm = imm;
+            instr->rd.idx = rd;
+            instr->imm    = imm;
 
             break;
         }
@@ -236,6 +236,21 @@ bool Operation::is_mem_access() const
     return false;
 }
 
+bool Operation::writes_register() const
+{
+    switch (value) {
+        case ADD:
+        case ADDI:
+        case LW:
+        case JAL:
+            return true;
+        default:
+            break;
+    }
+
+    return false;
+}
+
 Instruction::Instruction(u32 instr_bytes)
 {
     u32 opcode = instr_bytes & 0x7F;
@@ -253,13 +268,17 @@ bool Instruction::is_branch() const { return this->operation.is_branch(); }
 
 bool Instruction::is_mem_access() const { return this->operation.is_mem_access(); }
 
+bool Instruction::writes_register() const { return this->operation.writes_register(); }
+
 std::string Instruction::to_string() const
 {
     std::string result = this->operation.to_string();
 
-    result += " rd: " + std::to_string(this->rd);
-    result += " rs1: " + std::to_string(this->rs1);
-    result += " rs2: " + std::to_string(this->rs2);
+    result += " rd: " + std::to_string(this->rd.idx) + " (" + std::to_string(this->rd.value) + ")";
+    result +=
+        " rs1: " + std::to_string(this->rs1.idx) + " (" + std::to_string(this->rs1.value) + ")";
+    result +=
+        " rs2: " + std::to_string(this->rs2.idx) + " (" + std::to_string(this->rs2.value) + ")";
     result += " imm: " + std::to_string(this->imm);
     result += " pc: " + std::to_string(this->pc);
 

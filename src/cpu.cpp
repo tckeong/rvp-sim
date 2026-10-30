@@ -1,32 +1,36 @@
 #include "cpu.hpp"
 #include "pipeline_types.hpp"
+#include <optional>
 
 void        Cpu::set_error(CpuError error) { this->error = error; }
 std::string Cpu::error_message() { return this->error.to_string(); }
 
-u32 Cpu::get_register(u32 reg)
+std::optional<u32> Cpu::get_register(u32 reg)
 {
     if (reg >= REGISTER_COUNT) {
-        return 0;
+        return std::nullopt;
     }
 
-    return this->registers[reg];
+    return this->registers[reg].get_value();
 }
 
-u32 Cpu::get_register(RiscvRegister reg) { return this->get_register(static_cast<u32>(reg)); }
+std::optional<u32> Cpu::get_register(RiscvRegisterName reg_name)
+{
+    return this->get_register(static_cast<u32>(reg_name));
+}
 
 void Cpu::set_register(u32 reg, u32 value)
 {
-    if (reg == static_cast<u32>(RiscvRegister::X0) || reg >= REGISTER_COUNT) {
+    if (reg == static_cast<u32>(RiscvRegisterName::X0) || reg >= REGISTER_COUNT) {
         return;
     }
 
-    this->registers[reg] = value;
+    this->registers[reg].set_value(value);
 }
 
-void Cpu::set_register(RiscvRegister reg, u32 value)
+void Cpu::set_register(RiscvRegisterName reg_name, u32 value)
 {
-    this->set_register(static_cast<u32>(reg), value);
+    this->set_register(static_cast<u32>(reg_name), value);
 }
 
 void Cpu::set_pc(u32 address)
@@ -87,3 +91,5 @@ void Cpu::set_preg_WB(PregSlot slot, PipelinePayload payload)
 {
     return pipeline_registers.set_payload(PipelineStage::WB, slot, payload);
 }
+
+void Cpu::flush_pipeline_registers() { this->pipeline_registers.reset(); }

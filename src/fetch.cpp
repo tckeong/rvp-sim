@@ -5,6 +5,7 @@
 #include "memory.hpp"
 #include "cpu_error.hpp"
 #include "pipeline_types.hpp"
+#include "hazard.hpp"
 
 /*
  * CLOCK_RISING_EDGE: do nothing
@@ -17,6 +18,11 @@
 PipelinePayload fetch(Machine *machine, ClockPhase clock_phase)
 {
     if (clock_phase == ClockPhase::RisingEdge) {
+        return machine->cpu.get_preg_IF(PregSlot::Next);
+    }
+
+    if (load_stall(machine)) {
+        /* hold PC and IF next so the stalled instruction enters ID again */
         return machine->cpu.get_preg_IF(PregSlot::Next);
     }
 
