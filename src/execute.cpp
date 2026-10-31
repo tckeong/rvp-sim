@@ -6,6 +6,28 @@
 #include "pipeline_types.hpp"
 #include "hazard.hpp"
 
+u32 compute(const Instruction &instr, u32 rs1, u32 rs2)
+{
+    switch (instr.operation) {
+        case Operation::ADD:
+            return rs1 + rs2;
+
+        case Operation::ADDI:
+        case Operation::LW:
+        case Operation::SW:
+            return rs1 + instr.imm;
+
+        case Operation::BEQ:
+            return rs1 == rs2 ? instr.pc + instr.imm : instr.pc + 4;
+
+        case Operation::JAL:
+            return instr.pc + instr.imm;
+
+        default:
+            return 0;
+    }
+}
+
 /*
  * Clock Rising Edge: fetch the ID next pipeline register and store to EXE current pipeline register. Return previous EXE next pipeline register
  * Clock Falling Edge: execute the instruction in EXE current pipeline register and store to EXE next pipeline register
@@ -32,36 +54,8 @@ PipelinePayload execute(Machine *machine, ClockPhase clock_phase)
     exe_payload.instr.rs1.value = forward_operand(machine, exe_payload.instr.rs1);
     exe_payload.instr.rs2.value = forward_operand(machine, exe_payload.instr.rs2);
 
-    switch (exe_payload.instr.operation) {
-        case Operation::ADD:
-            exe_payload.value = exe_payload.instr.rs1.value + exe_payload.instr.rs2.value;
-            break;
-
-        case Operation::ADDI:
-            exe_payload.value = exe_payload.instr.rs1.value + exe_payload.instr.imm;
-            break;
-
-        case Operation::LW:
-            exe_payload.value = exe_payload.instr.rs1.value + exe_payload.instr.imm;
-            break;
-
-        case Operation::SW:
-            exe_payload.value = exe_payload.instr.rs1.value + exe_payload.instr.imm;
-            break;
-
-        case Operation::BEQ:
-            exe_payload.value = (exe_payload.instr.rs1.value == exe_payload.instr.rs2.value)
-                                    ? exe_payload.instr.pc + exe_payload.instr.imm
-                                    : exe_payload.instr.pc + 4;
-            break;
-
-        case Operation::JAL:
-            exe_payload.value = exe_payload.instr.pc + exe_payload.instr.imm;
-            break;
-
-        default:
-            break;
-    }
+    exe_payload.value =
+        compute(exe_payload.instr, exe_payload.instr.rs1.value, exe_payload.instr.rs2.value);
 
     machine->cpu.set_preg_EXE(PregSlot::Next, exe_payload);
     return exe_payload;

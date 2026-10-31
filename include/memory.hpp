@@ -2,6 +2,7 @@
 #define MEMORY_H
 
 #include <array>
+#include <optional>
 
 #include "common.hpp"
 
@@ -24,6 +25,11 @@ struct Memory {
 
     MemResult read_byte(u32 addr);
     MemResult write_byte(u32 addr, u8 data);
+
+    /* little-endian word access; fails without side effects if any byte is out of range */
+    /* alignment is not checked here */
+    std::optional<u32> read_word(u32 addr) const;
+    bool               write_word(u32 addr, u32 value);
 };
 
 #endif /* MEMORY_H */

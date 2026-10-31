@@ -11,11 +11,15 @@ public:
         InvalidMemoryAccess,
         InvalidInstruction,
         InvalidRegister,
-        InvalidPipelineRegister
+        InvalidPipelineRegister,
+        MisalignedAddress
     };
 
     CpuError(Kind value)
         : value(value) {};
+
+    bool operator==(const CpuError &other) const { return value == other.value; }
+    bool operator!=(const CpuError &other) const { return value != other.value; }
 
     std::string to_string() const;
 

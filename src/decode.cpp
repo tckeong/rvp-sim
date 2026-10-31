@@ -5,40 +5,11 @@
 #include "pipeline_types.hpp"
 #include "hazard.hpp"
 
-static u32 resolve_sign_extend(u32 value, u8 bits)
-{
-    u32 sign = 1 << (bits - 1);
-    return (value ^ sign) - sign;
-}
-
+/* immediates are already sign-extended by Instruction(u32) */
 static void resolve_values(Machine *machine, Instruction *instr)
 {
     instr->rs1.value = read_register(machine, instr->rs1.idx);
     instr->rs2.value = read_register(machine, instr->rs2.idx);
-
-    switch (instr->operation) {
-        case Operation::ADDI:
-        case Operation::LW:
-        case Operation::SW:
-            instr->imm = resolve_sign_extend(instr->imm, 12);
-            break;
-
-        case Operation::BEQ:
-            instr->imm = resolve_sign_extend(instr->imm, 13);
-            break;
-
-        case Operation::JAL:
-            instr->imm = resolve_sign_extend(instr->imm, 21);
-            break;
-
-        default:
-            /*
-             * ADD: no immediate
-             * EOP
-             * NOP
-             */
-            break;
-    }
 }
 
 /*

@@ -47,6 +47,13 @@ InstrFormat::InstrFormat(u32 opcode)
     }
 }
 
+/* sign-extend the low `bits` bits of value to 32 bits */
+static u32 sign_extend(u32 value, u32 bits)
+{
+    u32 sign = 1u << (bits - 1);
+    return (value ^ sign) - sign;
+}
+
 /* fill in the given Instruction ptr */
 /* https://docs.riscv.org/reference/isa/v20260120/unpriv/rv-32-64g.html */
 static void parse_instruction(u32 instr_bytes, const InstrFormat &instr_format, Instruction *instr)
@@ -75,7 +82,7 @@ static void parse_instruction(u32 instr_bytes, const InstrFormat &instr_format, 
 
             instr->rd.idx  = rd;
             instr->rs1.idx = rs1;
-            instr->imm     = imm;
+            instr->imm     = sign_extend(imm, 12);
 
             break;
         }
@@ -87,7 +94,7 @@ static void parse_instruction(u32 instr_bytes, const InstrFormat &instr_format, 
 
             instr->rs1.idx = rs1;
             instr->rs2.idx = rs2;
-            instr->imm     = imm;
+            instr->imm     = sign_extend(imm, 12);
 
             break;
         }
@@ -101,7 +108,7 @@ static void parse_instruction(u32 instr_bytes, const InstrFormat &instr_format, 
 
             instr->rs1.idx = rs1;
             instr->rs2.idx = rs2;
-            instr->imm     = imm;
+            instr->imm     = sign_extend(imm, 13);
 
             break;
         }
@@ -124,7 +131,7 @@ static void parse_instruction(u32 instr_bytes, const InstrFormat &instr_format, 
             imm  = (imm1 << 1) | (imm2 << 11) | (imm3 << 12) | (imm4 << 20);
 
             instr->rd.idx = rd;
-            instr->imm    = imm;
+            instr->imm    = sign_extend(imm, 21);
 
             break;
         }
