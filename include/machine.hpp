@@ -38,13 +38,22 @@ struct MachineStatus {
     std::string error_message() const { return message; }
 };
 
+struct PipelineStats {
+    /* clock cycles simulated by pipeline_tick */
+    u64 cycles = 0;
+    /* instructions that completed WB; bubbles and EOP are not counted */
+    u64 retired = 0;
+};
+
 struct Machine {
-    Cpu    cpu;
-    Memory memory;
+    Cpu           cpu;
+    Memory        memory;
+    PipelineStats stats;
 
     Machine()
         : cpu(),
-          memory() {};
+          memory(),
+          stats() {};
 
     MachineStatus set_memory(const std::vector<u8> &data, u32 start_addr);
     MachineStatus set_eop_instruction(i32 addr = -1);

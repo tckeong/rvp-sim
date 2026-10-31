@@ -3,8 +3,6 @@
 
 #include <array>
 #include <optional>
-#include <cstdlib>
-#include <ctime>
 
 #include "common.hpp"
 #include "cpu_error.hpp"
@@ -21,16 +19,13 @@ public:
         : registers{RiscvRegister()},
           pc(0),
           pipeline_registers(),
-          error(CpuError::NoError)
-    {
-        std::srand(std::time(nullptr));
-    };
+          error(CpuError::NoError) {};
 
     void        set_error(CpuError error);
     std::string error_message();
 
-    std::optional<u32> get_register(u32 reg);
-    std::optional<u32> get_register(RiscvRegisterName reg_name);
+    std::optional<u32> get_register(u32 reg) const;
+    std::optional<u32> get_register(RiscvRegisterName reg_name) const;
 
     void set_register(u32 reg, u32 value);
     void set_register(RiscvRegisterName reg_name, u32 value);

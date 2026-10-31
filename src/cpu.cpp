@@ -5,7 +5,7 @@
 void        Cpu::set_error(CpuError error) { this->error = error; }
 std::string Cpu::error_message() { return this->error.to_string(); }
 
-std::optional<u32> Cpu::get_register(u32 reg)
+std::optional<u32> Cpu::get_register(u32 reg) const
 {
     if (reg >= REGISTER_COUNT) {
         return std::nullopt;
@@ -14,7 +14,7 @@ std::optional<u32> Cpu::get_register(u32 reg)
     return this->registers[reg].get_value();
 }
 
-std::optional<u32> Cpu::get_register(RiscvRegisterName reg_name)
+std::optional<u32> Cpu::get_register(RiscvRegisterName reg_name) const
 {
     return this->get_register(static_cast<u32>(reg_name));
 }

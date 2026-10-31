@@ -73,11 +73,19 @@ static PipelinePayload pipeline_falling_edge(Machine *machine)
 
 PipelinePayload pipeline_tick(Machine *machine)
 {
+    machine->stats.cycles++;
+
     auto payload = pipeline_rising_edge(machine);
     if (payload.state == PipelineState::Fault) {
         return payload;
     }
 
     payload = pipeline_falling_edge(machine);
+
+    /* payload is the instruction leaving WB; bubbles are NOPs */
+    if (payload.state == PipelineState::Running && payload.instr.operation != Operation::NOP) {
+        machine->stats.retired++;
+    }
+
     return payload;
 }

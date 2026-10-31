@@ -139,6 +139,7 @@ tests/
   test_mem_access.cpp
   test_writeback.cpp
   test_dependency.cpp  whole-program run with a loop and dependent instructions
+  test_timing.cpp      cycle counts for forwarding, load-use stalls and branch penalties
 Makefile
 ```
 
@@ -159,7 +160,7 @@ Use `assert` for checks so a failing test exits non-zero and `make test` reports
 - **Faults are not precise.** A fault stops the simulation immediately, even when it comes from a wrong-path fetch that a branch would have discarded, and before older instructions finish.
 - **No program loader** (raw binary or ELF), and `EOP` is a custom instruction rather than `ecall` / `ebreak`.
 - **No cycle limit**, so a program that never reaches `EOP` runs forever.
-- **No statistics** such as cycle count, stalls, flushes or CPI.
+- **Only basic statistics:** `machine.stats` counts cycles and retired instructions, but not stalls, flushes or CPI.
 - **`TestCommon::reset` does not clear** pipeline registers, the register file or the rest of memory between test cases.
 
 ## Roadmap
