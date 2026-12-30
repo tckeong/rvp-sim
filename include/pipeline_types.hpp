@@ -71,6 +71,7 @@ public:
     PipelinePayload get_payload(PipelineStage stage, PregSlot slot) const;
     void            set_payload(PipelineStage stage, PregSlot slot, PipelinePayload payload);
 
+    void flush();
     void reset();
 
 private:

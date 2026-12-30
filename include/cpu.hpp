@@ -55,6 +55,7 @@ public:
     void            set_preg_WB(PregSlot slot, PipelinePayload payload);
 
     void flush_pipeline_registers();
+    void reset();
 
 private:
     std::array<RiscvRegister, REGISTER_COUNT> registers;

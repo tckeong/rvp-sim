@@ -65,7 +65,7 @@ make clean      # remove build/
 make help       # list targets
 ```
 
-Each `tests/test_*.cpp` file is a standalone program with its own `main()`, linked against the simulator sources. New files are picked up automatically. CTest runs all of them, even if one fails, and prints a summary.
+Each `test_*.cpp` file in `tests/` or a subfolder is a standalone program with its own `main()`, linked against the simulator sources. New files are picked up automatically. CTest runs all of them, even if one fails, and prints a summary.
 
 ## Running a program
 
@@ -154,12 +154,10 @@ include/             headers
 src/                 implementations (one file per stage, plus cpu, memory, hazard, ...)
 tests/
   test_common.hpp      TestCommon helper: load memory, run stages, run until EOP
-  test_fetch.cpp       stage-level tests
-  test_decode.cpp
-  test_execute.cpp
-  test_mem_access.cpp
-  test_writeback.cpp
+  pipeline_tests/      stage-level tests, one file per stage
   test_dependency.cpp  whole-program run with a loop and dependent instructions
+  test_functional.cpp  functional engine tests, and comparison with the pipeline
+  test_hazard.cpp      forwarding, register bypass, load-use stalls and x0
   test_timing.cpp      cycle counts for forwarding, load-use stalls and branch penalties
 CMakeLists.txt       build and test definitions
 Makefile             shortcuts for the CMake commands

@@ -24,7 +24,7 @@ void PipelineRegisters::set_payload(PipelineStage stage, PregSlot slot, Pipeline
     }
 }
 
-void PipelineRegisters::reset()
+void PipelineRegisters::flush()
 {
     for (size_t i = 0; i < PIPELINE_STAGE_COUNT; ++i) {
         if (i == static_cast<size_t>(PipelineStage::MEM)) {
@@ -32,6 +32,14 @@ void PipelineRegisters::reset()
             continue;
         }
 
+        current[i] = PipelinePayload();
+        next[i]    = PipelinePayload();
+    }
+}
+
+void PipelineRegisters::reset()
+{
+    for (size_t i = 0; i < PIPELINE_STAGE_COUNT; ++i) {
         current[i] = PipelinePayload();
         next[i]    = PipelinePayload();
     }

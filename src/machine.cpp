@@ -64,3 +64,10 @@ MachineStatus Machine::run()
     result.message = cpu.error_message();
     return result;
 }
+
+void Machine::reset()
+{
+    cpu.reset();
+    memory.reset();
+    stats = PipelineStats();
+}

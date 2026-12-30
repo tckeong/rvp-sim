@@ -32,14 +32,16 @@ target_link_libraries(rvp-sim PRIVATE rvp-core)
 
 include(CTest)
 if(BUILD_TESTING)
-    # Each tests/test_*.cpp has its own main() and becomes one CTest test
-    file(GLOB TEST_SOURCES CONFIGURE_DEPENDS tests/test_*.cpp)
+    # Each test_*.cpp in tests/ or a subfolder has its own main() and becomes one CTest test
+    file(GLOB_RECURSE TEST_SOURCES CONFIGURE_DEPENDS tests/test_*.cpp)
 
     foreach(test_source IN LISTS TEST_SOURCES)
         get_filename_component(test_name ${test_source} NAME_WE)
 
         add_executable(${test_name} ${test_source})
         target_link_libraries(${test_name} PRIVATE rvp-core)
+        # Lets tests in subfolders include test_common.hpp
+        target_include_directories(${test_name} PRIVATE tests)
         # Optimized build types define NDEBUG, which would remove every assert()
         target_compile_options(${test_name} PRIVATE -UNDEBUG)
 

@@ -30,7 +30,7 @@ struct MachineStatus {
 
     MachineStatus()
         : state(MachineState::Kind::Running),
-          message{0} {};
+          message{""} {};
     MachineStatus(MachineState::Kind state, const std::string message)
         : state(state),
           message(message) {};
@@ -58,6 +58,7 @@ struct Machine {
     MachineStatus set_memory(const std::vector<u8> &data, u32 start_addr);
     MachineStatus set_eop_instruction(i32 addr = -1);
     MachineStatus run();
+    void          reset();
 };
 
 #endif /* MACHINE_H */

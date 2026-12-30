@@ -93,4 +93,12 @@ void Cpu::set_preg_WB(PregSlot slot, PipelinePayload payload)
     return pipeline_registers.set_payload(PipelineStage::WB, slot, payload);
 }
 
-void Cpu::flush_pipeline_registers() { this->pipeline_registers.reset(); }
+void Cpu::flush_pipeline_registers() { this->pipeline_registers.flush(); }
+
+void Cpu::reset()
+{
+    this->registers.fill(RiscvRegister());
+    this->pc = 0;
+    this->pipeline_registers.reset();
+    this->error = CpuError::NoError;
+}
