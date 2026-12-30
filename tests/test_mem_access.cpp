@@ -2,8 +2,7 @@
 
 int main(void)
 {
-    std::print("==================================================\n");
-    std::print("Test MEM Access:\n");
+    TEST_OUTPUT_START("MEM Access");
 
     Machine machine;
 
@@ -95,8 +94,6 @@ int main(void)
     std::print("The result value of data5: {}\n", payload.value);
     assert(payload.value == 12);
 
-    std::print("\nEnd of Test MEM Access\n");
-    std::print("==================================================\n\n");
-
+    TEST_OUTPUT_END("MEM Access");
     return 0;
 }

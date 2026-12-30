@@ -2,8 +2,7 @@
 
 int main(void)
 {
-    printf("==================================================\n");
-    printf("Test Writeback:\n");
+    TEST_OUTPUT_START("Writeback");
 
     Machine machine;
 
@@ -89,8 +88,6 @@ int main(void)
     assert(payload.value == 8);
     assert(machine.cpu.get_register(RiscvRegisterName::X1) == 4);
 
-    std::print("\nEnd of Test Writeback\n");
-    std::print("==================================================\n\n");
-
+    TEST_OUTPUT_END("Writeback");
     return 0;
 }

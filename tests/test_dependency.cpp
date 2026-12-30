@@ -2,8 +2,7 @@
 
 int main()
 {
-    std::print("==================================================\n");
-    std::print("Test Dependency:\n");
+    TEST_OUTPUT_START("Dependency");
 
     std::vector<u8> data = {
         0x93, 0x00, 0x30, 0x00, // 0x00: addi x1, x0, 3
@@ -59,7 +58,6 @@ int main()
     assert(machine.cpu.get_register(RiscvRegisterName::X5) == 6);
     assert(machine.cpu.get_register(RiscvRegisterName::X6) == 7);
 
-    std::print("\nEnd of Test Dependency\n");
-    std::print("==================================================\n\n");
+    TEST_OUTPUT_END("Dependency");
     return 0;
 }

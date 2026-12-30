@@ -2,8 +2,7 @@
 
 int main(void)
 {
-    std::print("==================================================\n");
-    std::print("Test Fetch:\n");
+    TEST_OUTPUT_START("Fetch");
 
     std::vector<u8> data{0xB3, 0x81, 0x20, 0x00, 0xB2, 0x82, 0x21, 0x00};
 
@@ -28,7 +27,6 @@ int main(void)
     std::print("Fetch successfully: 0x{:x}\n", payload.value);
     assert(payload.value == 0x002182B2);
 
-    std::print("\nEnd of Test Fetch\n");
-    std::print("==================================================\n\n");
+    TEST_OUTPUT_END("Fetch");
     return 0;
 }

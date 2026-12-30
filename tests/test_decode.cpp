@@ -2,8 +2,7 @@
 
 int main(void)
 {
-    std::print("==================================================\n");
-    std::print("Test Decode:\n");
+    TEST_OUTPUT_START("Decode");
 
     Machine machine;
 
@@ -115,8 +114,6 @@ int main(void)
 
     assert(payload.instr.operation == Operation::EOP);
 
-    std::print("\nEnd of Test Decode\n");
-    std::print("==================================================\n\n");
-
+    TEST_OUTPUT_END("Decode");
     return 0;
 }

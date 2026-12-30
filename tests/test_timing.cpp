@@ -1,9 +1,4 @@
-#include <cassert>
-#include <print>
-#include <vector>
-
-#include "machine.hpp"
-#include "pipeline.hpp"
+#include "test_common.hpp"
 
 /*
  * Cycle-count tests for the timing rules in the README.
@@ -182,8 +177,7 @@ static void test_not_taken_branch()
 
 int main()
 {
-    std::print("==================================================\n");
-    std::print("Test Timing:\n");
+    TEST_OUTPUT_START("Timing");
 
     test_single_instruction();
     test_independent_instructions();
@@ -194,8 +188,6 @@ int main()
     test_jump();
     test_not_taken_branch();
 
-    std::print("All timing tests passed\n");
-    std::print("\nEnd of Test Timing\n");
-    std::print("==================================================\n\n");
+    TEST_OUTPUT_END("Timing");
     return 0;
 }

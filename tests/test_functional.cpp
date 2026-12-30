@@ -1,13 +1,4 @@
-#include <cassert>
-#include <cstdio>
-#include <functional>
-#include <memory>
-#include <print>
-#include <vector>
-
-#include "functional.hpp"
-#include "machine.hpp"
-#include "pipeline.hpp"
+#include "test_common.hpp"
 
 /*
  * Tests for the functional reference engine:
@@ -20,7 +11,7 @@
 static constexpr u32 EOP_WORD = 0xFF000000;
 static constexpr u32 RAM_END  = MEMORY_SIZE;
 
-using Setup = std::function<void(Machine &)>;
+using Setup = std::function<void(Machine *)>;
 
 /* each Machine holds 1 MiB of RAM, so keep it off the stack */
 static std::unique_ptr<Machine> make_machine(std::vector<u32> words, const Setup &setup = {})
@@ -35,7 +26,7 @@ static std::unique_ptr<Machine> make_machine(std::vector<u32> words, const Setup
     machine->cpu.set_pc(0);
 
     if (setup) {
-        setup(*machine);
+        setup(machine.get());
     }
 
     return machine;
@@ -64,9 +55,9 @@ static void test_arithmetic()
             0xffb00213, // addi x4, x0, -5
             0x00700013, // addi x0, x0, 7
         },
-        [](Machine &m) {
-            m.cpu.set_register(1u, 0xFFFFFFFF);
-            m.cpu.set_register(2u, 1);
+        [](Machine *m) {
+            m->cpu.set_register(1u, 0xFFFFFFFF);
+            m->cpu.set_register(2u, 1);
         });
 
     assert_ended(run(machine.get()));
@@ -84,9 +75,9 @@ static void test_load_store()
             0x10002103, // lw x2, 0x100(x0)
             0xff02a183, // lw x3, -16(x5)
         },
-        [](Machine &m) {
-            m.cpu.set_register(1u, 0x12345678);
-            m.cpu.set_register(5u, 0x110);
+        [](Machine *m) {
+            m->cpu.set_register(1u, 0x12345678);
+            m->cpu.set_register(5u, 0x110);
         });
 
     assert_ended(run(machine.get()));
@@ -104,9 +95,9 @@ static void test_last_word_of_memory()
             0xfe122e23, // sw x1, -4(x4)
             0xffc22103, // lw x2, -4(x4)
         },
-        [](Machine &m) {
-            m.cpu.set_register(1u, 0xCAFEF00D);
-            m.cpu.set_register(4u, RAM_END);
+        [](Machine *m) {
+            m->cpu.set_register(1u, 0xCAFEF00D);
+            m->cpu.set_register(4u, RAM_END);
         });
 
     assert_ended(run(machine.get()));
@@ -174,7 +165,7 @@ static void test_unsupported_instruction()
             0x00500093, // 0x00: addi x1, x0, 5
             0x401081b3, // 0x04: sub  x3, x1, x1 (not supported yet)
         },
-        [](Machine &m) { m.cpu.set_register(3u, 99); });
+        [](Machine *m) { m->cpu.set_register(3u, 99); });
 
     assert_fault(run(machine.get()), 0x04, CpuError::InvalidInstruction);
     assert(reg(*machine, 1) == 5);  /* older instruction completed */
@@ -195,7 +186,7 @@ static void test_all_zero_word()
 static void test_misaligned_load()
 {
     auto machine = make_machine({0x10202103}, // lw x2, 0x102(x0)
-                                [](Machine &m) { m.cpu.set_register(2u, 99); });
+                                [](Machine *m) { m->cpu.set_register(2u, 99); });
 
     assert_fault(run(machine.get()), 0, CpuError::MisalignedAddress);
     assert(reg(*machine, 2) == 99);
@@ -204,7 +195,7 @@ static void test_misaligned_load()
 static void test_misaligned_store()
 {
     auto machine = make_machine({0x101020a3}, // sw x1, 0x101(x0)
-                                [](Machine &m) { m.cpu.set_register(1u, 0xFFFFFFFF); });
+                                [](Machine *m) { m->cpu.set_register(1u, 0xFFFFFFFF); });
 
     assert_fault(run(machine.get()), 0, CpuError::MisalignedAddress);
     for (u32 addr = 0x100; addr < 0x108; addr++) {
@@ -215,9 +206,9 @@ static void test_misaligned_store()
 static void test_load_out_of_range()
 {
     auto machine = make_machine({0x00022103}, // lw x2, 0(x4)
-                                [](Machine &m) {
-                                    m.cpu.set_register(2u, 99);
-                                    m.cpu.set_register(4u, RAM_END);
+                                [](Machine *m) {
+                                    m->cpu.set_register(2u, 99);
+                                    m->cpu.set_register(4u, RAM_END);
                                 });
 
     assert_fault(run(machine.get()), 0, CpuError::InvalidMemoryAccess);
@@ -227,9 +218,9 @@ static void test_load_out_of_range()
 static void test_store_out_of_range()
 {
     auto machine = make_machine({0x00122023}, // sw x1, 0(x4)
-                                [](Machine &m) {
-                                    m.cpu.set_register(1u, 0xFFFFFFFF);
-                                    m.cpu.set_register(4u, RAM_END);
+                                [](Machine *m) {
+                                    m->cpu.set_register(1u, 0xFFFFFFFF);
+                                    m->cpu.set_register(4u, RAM_END);
                                 });
 
     assert_fault(run(machine.get()), 0, CpuError::InvalidMemoryAccess);
@@ -252,7 +243,7 @@ static void test_write_word_is_all_or_nothing()
 static void test_misaligned_jump()
 {
     auto machine = make_machine({0x006000ef}, // jal x1, +6
-                                [](Machine &m) { m.cpu.set_register(1u, 99); });
+                                [](Machine *m) { m->cpu.set_register(1u, 99); });
 
     assert_fault(run(machine.get()), 0, CpuError::MisalignedAddress);
     assert(reg(*machine, 1) == 99); /* link register not written */
@@ -300,7 +291,7 @@ static void compare_with_pipeline(const char *name, const std::vector<u32> &word
     } while (!payload.is_end());
     assert(payload.state == PipelineState::Ended);
 
-    bool same = executed == pipelined->stats.retired;
+    bool same = (executed == pipelined->stats.retired);
     for (u32 i = 0; i < 32; i++) {
         if (reg(*functional, i) != reg(*pipelined, i)) {
             std::print(stderr, "{}: x{} functional {} pipeline {}\n", name, i, reg(*functional, i),
@@ -308,10 +299,12 @@ static void compare_with_pipeline(const char *name, const std::vector<u32> &word
             same = false;
         }
     }
+
     if (functional->memory.data != pipelined->memory.data) {
         std::print(stderr, "{}: memory differs\n", name);
         same = false;
     }
+
     if (executed != pipelined->stats.retired) {
         std::print(stderr, "{}: functional executed {}, pipeline retired {}\n", name, executed,
                    pipelined->stats.retired);
@@ -322,7 +315,7 @@ static void compare_with_pipeline(const char *name, const std::vector<u32> &word
 
 static void test_engines_agree()
 {
-    auto load_7 = [](Machine &m) { m.memory.write_word(0x100, 7); };
+    auto load_7 = [](Machine *m) { m->memory.write_word(0x100, 7); };
 
     compare_with_pipeline("independent", {0x00100093, 0x00200113, 0x00300193});
     compare_with_pipeline("alu forwarding", {0x00a00093, 0x01400113, 0x002081b3});
@@ -332,9 +325,9 @@ static void test_engines_agree()
     compare_with_pipeline("jump", {0x008000ef, 0x00200113, 0x00300193});
     compare_with_pipeline("not-taken branch", {0x00100093, 0x00008463, 0x00200113});
     compare_with_pipeline("backward branch", {0x00c0006f, 0x00900293, EOP_WORD, 0xfe000ce3});
-    compare_with_pipeline("load/store", {0x10102023, 0x10002103, 0xff02a183}, [](Machine &m) {
-        m.cpu.set_register(1u, 0x12345678);
-        m.cpu.set_register(5u, 0x110);
+    compare_with_pipeline("load/store", {0x10102023, 0x10002103, 0xff02a183}, [](Machine *m) {
+        m->cpu.set_register(1u, 0x12345678);
+        m->cpu.set_register(5u, 0x110);
     });
 
     /* the program from test_dependency.cpp */
@@ -355,16 +348,15 @@ static void test_engines_agree()
                               0xfff00313, // 0x30: addi x6, x0, -1
                               0x00022023, // 0x34: sw   x0, 0(x4)
                           },
-                          [](Machine &m) {
-                              m.cpu.set_register(1u, 101);
-                              m.cpu.set_register(2u, 202);
+                          [](Machine *m) {
+                              m->cpu.set_register(1u, 101);
+                              m->cpu.set_register(2u, 202);
                           });
 }
 
 int main()
 {
-    std::print("==================================================\n");
-    std::print("Test Functional:\n");
+    TEST_OUTPUT_START("Functional Tests");
 
     test_arithmetic();
     test_load_store();
@@ -387,8 +379,6 @@ int main()
 
     test_engines_agree();
 
-    std::print("All functional tests passed\n");
-    std::print("\nEnd of Test Functional\n");
-    std::print("==================================================\n\n");
+    TEST_OUTPUT_END("Functional Tests");
     return 0;
 }

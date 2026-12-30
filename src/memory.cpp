@@ -1,6 +1,7 @@
 #include "memory.hpp"
 
-MemResult Memory::read_byte(u32 addr) {
+MemResult Memory::read_byte(u32 addr)
+{
     if (addr >= MEMORY_SIZE) {
         return MemResult();
     }
@@ -8,7 +9,8 @@ MemResult Memory::read_byte(u32 addr) {
     return MemResult(data[addr]);
 }
 
-MemResult Memory::write_byte(u32 addr, u8 data) {
+MemResult Memory::write_byte(u32 addr, u8 data)
+{
     if (addr >= MEMORY_SIZE) {
         return MemResult();
     }
@@ -16,6 +18,7 @@ MemResult Memory::write_byte(u32 addr, u8 data) {
     this->data[addr] = data;
     return MemResult(data);
 }
+
 /* u64 so that addr + 4 cannot wrap around */
 static bool word_in_range(u32 addr) { return static_cast<u64>(addr) + 4 <= MEMORY_SIZE; }
 

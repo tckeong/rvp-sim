@@ -2,8 +2,7 @@
 
 int main(void)
 {
-    std::print("==================================================\n");
-    std::print("Test Execute:\n");
+    TEST_OUTPUT_START("Execute");
 
     Machine machine;
 
@@ -105,8 +104,6 @@ int main(void)
     std::print("The result value of data7: {}\n", payload.value);
     assert(payload.value == 8);
 
-    std::print("\nEnd of Test Execute\n");
-    std::print("==================================================\n\n");
-
+    TEST_OUTPUT_END("Execute");
     return 0;
 }

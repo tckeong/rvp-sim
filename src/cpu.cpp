@@ -1,5 +1,6 @@
 #include "cpu.hpp"
 #include "pipeline_types.hpp"
+
 #include <optional>
 
 void        Cpu::set_error(CpuError error) { this->error = error; }

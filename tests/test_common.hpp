@@ -6,6 +6,7 @@
 #include <print>
 #include <functional>
 #include <vector>
+#include <memory>
 
 #include "machine.hpp"
 #include "clock_phase.hpp"
@@ -17,6 +18,15 @@
 #include "execute.hpp"
 #include "mem_access.hpp"
 #include "writeback.hpp"
+#include "functional.hpp"
+
+#define TEST_OUTPUT_START(s)                                                                       \
+    std::print("==================================================\n");                            \
+    std::print("Test {}:\n", s);
+
+#define TEST_OUTPUT_END(s)                                                                         \
+    std::print("\nEnd of Test {}\n", s);                                                           \
+    std::print("==================================================\n\n");
 
 enum class TestStatus { Success, Failure };
 struct TestResult {
