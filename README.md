@@ -32,19 +32,40 @@ Any other encoding currently decodes as a NOP **without raising an error**. See 
 ## Requirements
 
 - A C++23 compiler and standard library that provide `<print>` and `<format>`, such as GCC 14 or newer. Development uses GCC 15.2.
-- GNU Make.
+- CMake 3.20 or newer.
+- GNU Make (optional), for the shortcuts below.
 
 ## Building and testing
 
+The build is defined in `CMakeLists.txt`:
+
 ```sh
-make            # build build/rvp-sim
-make test       # build and run every tests/test_*.cpp
-make sanitize   # run the tests with AddressSanitizer + UndefinedBehaviorSanitizer
+cmake -S . -B build                          # configure
+cmake --build build -j4                      # build build/rvp-sim and the tests
+ctest --test-dir build --output-on-failure   # run every test
+```
+
+`ctest` does not rebuild anything, so build first after changing code. Add `-R test_timing` to run a single test.
+
+To run the tests with AddressSanitizer and UndefinedBehaviorSanitizer, use a separate build directory:
+
+```sh
+cmake -S . -B build/sanitize -DRVP_SANITIZE=ON
+cmake --build build/sanitize -j4
+ctest --test-dir build/sanitize --output-on-failure
+```
+
+The `Makefile` wraps these commands:
+
+```sh
+make            # configure and build
+make test       # build, then run every test
+make sanitize   # build and run the tests with the sanitizers
 make clean      # remove build/
 make help       # list targets
 ```
 
-Each `tests/test_*.cpp` file is a standalone program with its own `main()`, linked against the simulator sources. `make test` runs them in order and stops at the first one that fails.
+Each `tests/test_*.cpp` file is a standalone program with its own `main()`, linked against the simulator sources. New files are picked up automatically. CTest runs all of them, even if one fails, and prints a summary.
 
 ## Running a program
 
@@ -140,7 +161,8 @@ tests/
   test_writeback.cpp
   test_dependency.cpp  whole-program run with a loop and dependent instructions
   test_timing.cpp      cycle counts for forwarding, load-use stalls and branch penalties
-Makefile
+CMakeLists.txt       build and test definitions
+Makefile             shortcuts for the CMake commands
 ```
 
 ## Writing tests
@@ -151,7 +173,7 @@ Makefile
 - `set_test_functions({fetch, decode, ...})` + `run_single_instruction()` runs only the listed stages, which is useful for testing one stage.
 - `run_until_eop()` runs the full pipeline until `EOP` reaches WB, printing each cycle.
 
-Use `assert` for checks so a failing test exits non-zero and `make test` reports it.
+Use `assert` for checks so a failing test exits non-zero and CTest reports it. `CMakeLists.txt` keeps `assert` enabled in the tests for every build type.
 
 ## Known limitations
 

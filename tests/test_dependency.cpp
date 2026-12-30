@@ -52,6 +52,13 @@ int main()
                *machine.cpu.get_register(RiscvRegisterName::X5),
                *machine.cpu.get_register(RiscvRegisterName::X6));
 
+    assert(machine.cpu.get_register(RiscvRegisterName::X1) == 0);
+    assert(machine.cpu.get_register(RiscvRegisterName::X2) == 6);
+    assert(machine.cpu.get_register(RiscvRegisterName::X3) == 1);
+    assert(machine.cpu.get_register(RiscvRegisterName::X4) == 128);
+    assert(machine.cpu.get_register(RiscvRegisterName::X5) == 6);
+    assert(machine.cpu.get_register(RiscvRegisterName::X6) == 7);
+
     std::print("\nEnd of Test Dependency\n");
     std::print("==================================================\n\n");
     return 0;
