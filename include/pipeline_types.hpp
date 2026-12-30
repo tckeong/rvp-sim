@@ -48,9 +48,14 @@ struct PipelinePayload {
 
     bool is_end() const { return state == PipelineState::Ended || state == PipelineState::Fault; }
     u32  rd_value() const { return instr.operation == Operation::JAL ? instr.pc + 4 : value; }
-    bool writes_register(u32 reg) const
+
+    /*
+     * Check if the instruction writes to a register 
+     * And if the destination register matches the given register index
+     */
+    bool is_writes_register(u32 reg) const
     {
-        return reg != 0 && instr.writes_register() && instr.rd.idx == reg;
+        return reg != 0 && instr.is_writes_register() && instr.rd.idx == reg;
     }
 
     std::string to_string() const;

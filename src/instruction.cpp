@@ -243,7 +243,7 @@ bool Operation::is_mem_access() const
     return false;
 }
 
-bool Operation::writes_register() const
+bool Operation::is_writes_register() const
 {
     switch (value) {
         case ADD:
@@ -275,7 +275,7 @@ bool Instruction::is_branch() const { return this->operation.is_branch(); }
 
 bool Instruction::is_mem_access() const { return this->operation.is_mem_access(); }
 
-bool Instruction::writes_register() const { return this->operation.writes_register(); }
+bool Instruction::is_writes_register() const { return this->operation.is_writes_register(); }
 
 std::string Instruction::to_string() const
 {

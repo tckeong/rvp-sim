@@ -39,7 +39,7 @@ public:
 
         /* beq src_reg1, src_reg2, address */
         /* if src_reg1 == src_reg2, jump to address */
-        /* beq rd, rs1, imm */
+        /* beq rs1, rs2, imm */
         BEQ,
 
         /* jal dest_reg, address */
@@ -49,7 +49,7 @@ public:
     };
 
     Operation()
-        : value(EOP) {};
+        : value(NOP) {};
     explicit Operation(Kind v)
         : value(v) {};
     Operation(u32 opcode, u32 funct3, u32 funct7);
@@ -62,7 +62,7 @@ public:
     std::string to_string() const;
     bool        is_branch() const;
     bool        is_mem_access() const;
-    bool        writes_register() const;
+    bool        is_writes_register() const;
 
 private:
     Kind value;
@@ -124,7 +124,7 @@ struct Instruction {
 
     bool        is_branch() const;
     bool        is_mem_access() const;
-    bool        writes_register() const;
+    bool        is_writes_register() const;
     std::string to_string() const;
 
     static Instruction default_value() { return Instruction(); }

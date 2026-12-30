@@ -19,7 +19,7 @@ PipelinePayload writeback(Machine *machine, ClockPhase clock_phase)
     }
 
     auto mem_payload = machine->cpu.get_preg_WB(PregSlot::Current);
-    if (mem_payload.instr.writes_register()) {
+    if (mem_payload.instr.is_writes_register()) {
         machine->cpu.set_register(mem_payload.instr.rd.idx, mem_payload.rd_value());
     }
 
